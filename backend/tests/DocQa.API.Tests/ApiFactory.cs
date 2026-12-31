@@ -10,6 +10,10 @@ namespace DocQa.Api.Tests;
 
 public class ApiFactory : WebApplicationFactory<Program>
 {
+    public ApiFactory()
+    {
+        Environment.SetEnvironmentVariable("Embedding__ApiKey", "test-key");
+    }
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Satisfies options validation. Nothing connects to it, because the initializer is removed below.
@@ -27,6 +31,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IEmbeddingGenerator<string, Embedding<float>>>();   // NEW
             services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(  // NEW
                 new FakeEmbeddingGenerator(1536));
+            
+
         
         });
     }
