@@ -496,3 +496,4 @@ coverage/
 .vscode/
 .idea/
 .DS_Store
+dotnet-install.sh
