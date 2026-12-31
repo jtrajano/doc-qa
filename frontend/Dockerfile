@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM node:22-alpine AS build
+FROM node:22-slim AS build
 WORKDIR /app
 
 # Install dependencies first so this layer is cached

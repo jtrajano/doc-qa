@@ -2,6 +2,7 @@
 
 using Azure.Storage.Blobs;
 using DocQa.API.Data;
+using DocQa.API.Embeddings;
 using DocQa.API.Extraction;
 using DocQa.API.Storage;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -31,6 +32,7 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<IBlobStorage, AzureBlobStorage>();
 builder.Services.AddHostedService<BlobContainerInitializer>();
 builder.Services.AddScoped<ITextExtractor,PdfPigTextExtractor>();
+builder.Services.AddEmbeddings(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database", tags: ["ready"])
