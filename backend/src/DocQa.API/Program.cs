@@ -58,6 +58,8 @@ builder.Services.AddSingleton<IVectorStore>(sp => sp.GetRequiredService<PgVector
 
 var app = builder.Build();
 
+await app.Services.GetRequiredService<PgVectorStore>().InitializeAsync();
+
 // Apply migrations on startup only when explicitly enabled (compose sets this)
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {

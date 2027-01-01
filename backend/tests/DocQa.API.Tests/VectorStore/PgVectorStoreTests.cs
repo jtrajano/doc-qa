@@ -1,4 +1,5 @@
 using DocQa.API.VectorStore;
+using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Pgvector;
 using Xunit;
@@ -12,7 +13,12 @@ public class PgVectorStoreTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var cs = Environment.GetEnvironmentVariable("DOCQA_TEST_DB")
+        var config = new ConfigurationBuilder()
+            .AddUserSecrets<PgVectorStoreTests>()
+            .AddEnvironmentVariables()
+            .Build();
+
+        var cs = config["DOCQA_TEST_DB"]
             ?? throw new InvalidOperationException("Set DOCQA_TEST_DB");
         var builder = new NpgsqlDataSourceBuilder(cs);
         builder.UseVector();
