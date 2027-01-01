@@ -65,3 +65,7 @@ jobs:
 
       - name: Test
         run: dotnet test backend/DocQa.slnx --configuration Release --no-build --logger GitHubActions
+        env: 
+          ConnectionStrings__VectorDb: Host=localhost;Port=5432;Database=docqa_test;Username=docqa;Password=ci_only_password
+          DOCQA_TEST_DB: Host=localhost;Port=5432;Database=docqa_test;Username=docqa;Password=ci_only_password
+          BlobStorage__ConnectionString: UseDevelopmentStorage=true
