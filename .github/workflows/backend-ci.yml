@@ -39,7 +39,21 @@ jobs:
     # Always run on main; on PRs only when backend-relevant files changed
     if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
-
+    services:
+      vectordb:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: docqa
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: docqa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docqa -d docqa_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,3 +79,7 @@ jobs:
 
       - name: Test
         run: dotnet test backend/DocQa.slnx --configuration Release --no-build --logger GitHubActions
+        env: 
+          ConnectionStrings__VectorDb: Host=localhost;Port=5432;Database=docqa_test;Username=docqa;Password=ci_only_password
+          DOCQA_TEST_DB: Host=localhost;Port=5432;Database=docqa_test;Username=docqa;Password=ci_only_password
+          BlobStorage__ConnectionString: UseDevelopmentStorage=true

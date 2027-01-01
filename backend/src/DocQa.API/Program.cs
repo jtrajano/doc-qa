@@ -5,10 +5,12 @@ using DocQa.API.Data;
 using DocQa.API.Embeddings;
 using DocQa.API.Extraction;
 using DocQa.API.Storage;
+using DocQa.API.VectorStore;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,7 +41,24 @@ builder.Services.AddHealthChecks()
     .AddCheck<BlobStorageHealthCheck>("blob-storage", tags: ["ready"], timeout: TimeSpan.FromSeconds(5));
 
 
+var connectionString = builder.Configuration.GetConnectionString("VectorDb")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:VectorDb");
+var dimensions = builder.Configuration.GetValue("Embedding:Dimensions", 1536);
+
+builder.Services.AddSingleton(_ =>
+{
+    var dsb = new NpgsqlDataSourceBuilder(connectionString);
+    dsb.UseVector();
+    return dsb.Build();
+});
+
+builder.Services.AddSingleton(sp =>
+    new PgVectorStore(sp.GetRequiredService<NpgsqlDataSource>(), dimensions));
+builder.Services.AddSingleton<IVectorStore>(sp => sp.GetRequiredService<PgVectorStore>());
+
 var app = builder.Build();
+
+await app.Services.GetRequiredService<PgVectorStore>().InitializeAsync();
 
 // Apply migrations on startup only when explicitly enabled (compose sets this)
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
